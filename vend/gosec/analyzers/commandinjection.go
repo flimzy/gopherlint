@@ -34,7 +34,8 @@ func CommandInjection() taint.Config {
 		Sinks: []taint.Sink{
 			// Detect at command creation, not execution (avoids double detection)
 			{Package: "os/exec", Method: "Command"},
-			{Package: "os/exec", Method: "CommandContext"},
+			// CommandContext takes ctx first: name is arg 1, argv slice is arg 2.
+			{Package: "os/exec", Method: "CommandContext", CheckArgs: []int{1, 2}},
 			// Note: Removed Cmd.Run/Start/Output/CombinedOutput
 			// The vulnerability is at Command() creation, not execution
 			{Package: "os", Method: "StartProcess"},
