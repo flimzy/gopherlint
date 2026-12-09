@@ -24,3 +24,5 @@ coverage.xml
 .custom-gcl.yml
 .custom-gcl.yaml
 **/testdata/fix.tmp/
+.lindy.lock
+.tmp/
