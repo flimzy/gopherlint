@@ -9,6 +9,7 @@
 ### Bug Fixes (backported)
 
 - **cache**: Hash `CompiledGoFiles` and `IgnoredFiles` separately ([golangci-lint#6919](https://github.com/golangci/golangci-lint/pull/6919)). Both lists were hashed identically, so a file moving between them (for example when a build constraint changes) did not change the package hash and stale cached results could be reused. This release invalidates existing cache entries once.
+- **cache**: Include `GOOS`, `GOARCH` and `CGO_ENABLED` in the cache salt ([golangci-lint#6918](https://github.com/golangci/golangci-lint/pull/6918)). Previously, running with a different target platform or cgo setting could reuse cached results from another configuration. This release invalidates existing cache entries once.
 
 ## v1.27.2 (2026-10-23)
 
