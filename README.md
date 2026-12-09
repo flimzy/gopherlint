@@ -14,6 +14,12 @@ new features, no linter additions or removals, no config-breaking changes.
 **What doesn't change:** The linter set, configuration format, behavior, and CLI interface remain
 frozen for the life of a major version.
 
+**No new findings:** A release does not report findings that the previous release did not, so
+upgrading never breaks a clean build. Fixes that only remove findings (false positives, panics)
+are welcome. The one exception is security: a fix that makes a security linter report real
+vulnerabilities it previously missed may be taken even if it adds findings, and is called out in the
+changelog.
+
 ## Based on
 
 `golangci-lint` v2.13.1
