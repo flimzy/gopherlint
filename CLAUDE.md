@@ -1,0 +1,41 @@
+# Backporting upstream fixes
+
+- Apply upstream's commit with its tests and testdata (`git show <sha> | git apply`), adjusted for our tree. Don't write your own test first.
+- Use TDD only when the upstream patch doesn't apply and the fix must be re-implemented by hand. This overrides the global TDD rule.
+- Don't add dependencies (e.g. `testy`) to port a test; match the package's test style.
+
+# Project
+
+Bugfix-only fork of golangci-lint (see README.md). No new features, linters, or config-breaking changes. Module: `github.com/flimzy/gopherlint`.
+
+- Remotes: `origin` = flimzy/gopherlint, `upstream` = golangci/golangci-lint.
+- Based on upstream v2.13.1; keep the README "Based on" line accurate.
+- Our versions are `v1.GOMAJOR.PATCH` (v1.27.x = Go 1.27). Upstream tags are v2.x.y.
+- Work on the `backport` branch; land via PRs to `main`.
+
+# Triaging an upstream release
+
+1. `git fetch upstream --tags` (ignore "would clobber" errors for v1.* tags; they collide with ours).
+2. `git log --format='%h %s' v2.13.1..<tag>`, skipping `build(deps)`, `docs`, `chore`, `dev:`. Check CHANGELOG.md for what's already backported.
+3. Per candidate: `git format-patch -1 --stdout <sha> | git apply --check -`. A failure usually means it depends on an upstream change we took differently (e.g. #6937 vs. #6762).
+4. Linter bumps: compare upstream go.mod with ours and read the linter's release notes. Take bugfix bumps; skip feature bumps.
+5. Report and stop; the user picks what to backport.
+
+# Layout
+
+- `pkg/goanalysis/`, `internal/cache/`, `pkg/commands/`: runner, cache, and CLI; most core backports land here.
+- `vend/gosec/`: vendored gosec fork (`replace` in go.mod); backport gosec fixes by hand (see `git log -- vend/gosec`).
+- `vend/sqlclosecheck/`: vendored fork with local fixes (nil-`Referrers()` guard, pgx).
+- One commit per linter bump, e.g. "Bump paralleltest v1.0.15 → v1.0.16".
+- Go version is pinned in `.github/workflows/pr-tests.yml` (`GO_VERSION`) and other workflows.
+
+# Releasing
+
+- Add a CHANGELOG.md section (`## v1.27.N (date)`, "Bug Fixes (backported)", linking the upstream PR). Unreleased work goes under `(unreleased)`.
+- Pushing a CHANGELOG.md change to `main` runs `auto-tag.yml`, which tags the first `## v...` heading.
+- Note in the changelog when a change invalidates existing caches (see v1.27.1).
+
+# Commands
+
+- `make build`, `make test` (CGO_ENABLED=1), or `go test ./<pkg>/`.
+- `golangci-lint run ./<pkg>/`; `golangci-lint fmt <file>`.
