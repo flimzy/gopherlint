@@ -85,9 +85,10 @@ not be supported. Use the install script or build from source instead.
 ## Usage
 
 `gopherlint` is a drop-in replacement for `golangci-lint`. It accepts the same flags and the same
-configuration format. The only difference is the binary name. Refer to the
-[`golangci-lint` documentation](https://golangci-lint.run/docs/) — it applies directly to
-`gopherlint` (based on v2.13.1).
+configuration format, and the binary name differs. Refer to the
+[`golangci-lint` documentation](https://golangci-lint.run/docs/) — it applies to
+`gopherlint` (based on v2.13.1). Backported security fixes can report issues that upstream
+`golangci-lint` v2.13.1 does not; see [CHANGELOG.md](CHANGELOG.md).
 
 ```sh
 # Same config, same flags — just a different binary name

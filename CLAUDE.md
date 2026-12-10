@@ -43,4 +43,4 @@ Bugfix-only fork of golangci-lint (see README.md). No new features, linters, or 
 # Commands
 
 - `make build`, `make test` (CGO_ENABLED=1), or `go test ./<pkg>/`.
-- `golangci-lint run ./<pkg>/`; `golangci-lint fmt <file>`.
+- `gopherlint run ./<pkg>/`; `gopherlint fmt <file>`. Lint this repo with `gopherlint`, not `golangci-lint` (`make build` produces `./gopherlint`).
