@@ -22,7 +22,8 @@ changelog.
 
 ## Based on
 
-`golangci-lint` v2.13.1
+`golangci-lint` v2.13.1, plus bug fixes backported from later releases up to v2.16.0
+(see [CHANGELOG.md](CHANGELOG.md) for each one).
 
 ## Versioning
 

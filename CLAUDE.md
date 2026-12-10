@@ -9,14 +9,14 @@
 Bugfix-only fork of golangci-lint (see README.md). No new features, linters, or config-breaking changes. Module: `github.com/flimzy/gopherlint`.
 
 - Remotes: `origin` = flimzy/gopherlint, `upstream` = golangci/golangci-lint.
-- Based on upstream v2.13.1; keep the README "Based on" line accurate.
+- Based on upstream v2.13.1, with fixes backported from later releases; triaged through v2.16.0. Keep the README "Based on" line and this line accurate.
 - Our versions are `v1.GOMAJOR.PATCH` (v1.27.x = Go 1.27). Upstream tags are v2.x.y.
 - Work on the `backport` branch; land via PRs to `main`.
 
 # Triaging an upstream release
 
 1. `git fetch upstream --tags` (ignore "would clobber" errors for v1.* tags; they collide with ours).
-2. `git log --format='%h %s' v2.13.1..<tag>`, skipping `build(deps)`, `docs`, `chore`, `dev:`. Check CHANGELOG.md for what's already backported.
+2. `git log --format='%h %s' v2.16.0..<tag>` (the last triaged release; update it, and the line above, after each triage), skipping `build(deps)`, `docs`, `chore`, `dev:`. Check CHANGELOG.md for what's already backported.
 3. Per candidate: `git format-patch -1 --stdout <sha> | git apply --check -`. A failure usually means it depends on an upstream change we took differently (e.g. #6937 vs. #6762).
 4. Linter bumps: compare upstream go.mod with ours and read the linter's release notes and source diff. Take bugfix bumps; skip feature bumps.
    - Rule: a backport must not add findings. Take fixes that only remove findings (false positives, panics). Skip anything that can add them (new checks, broader matching, fixes that stop masking real findings), even if it is a true positive.
