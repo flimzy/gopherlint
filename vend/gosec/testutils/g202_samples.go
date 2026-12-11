@@ -494,4 +494,110 @@ func main() {
 	_, _ = db.Query(query)
 }
 `}, 1, gosec.NewConfig()},
+	{[]string{`
+// strings.Builder assembling a constant SQL fragment - should NOT flag
+package main
+
+import (
+	"database/sql"
+	"strings"
+)
+
+func main() {
+	db, err := sql.Open("sqlite3", ":memory:")
+	if err != nil {
+		panic(err)
+	}
+	ids := []int{1, 2, 3}
+	var ph strings.Builder
+	for i := range ids {
+		if i > 0 {
+			ph.WriteString(",")
+		}
+		ph.WriteString("?")
+	}
+	placeholders := ph.String()
+	q := "SELECT col1 FROM table1 WHERE id IN (" + placeholders + ")"
+	rows, err := db.Query(q)
+	if err != nil {
+		panic(err)
+	}
+	defer rows.Close()
+}
+`}, 0, gosec.NewConfig()},
+	{[]string{`
+// strings.Builder fed with tainted input - should flag
+package main
+
+import (
+	"database/sql"
+	"os"
+	"strings"
+)
+
+func main() {
+	db, err := sql.Open("sqlite3", ":memory:")
+	if err != nil {
+		panic(err)
+	}
+	var ph strings.Builder
+	for _, a := range os.Args {
+		ph.WriteString(a)
+	}
+	q := "SELECT col1 FROM table1 WHERE id IN (" + ph.String() + ")"
+	rows, err := db.Query(q)
+	if err != nil {
+		panic(err)
+	}
+	defer rows.Close()
+}
+`}, 1, gosec.NewConfig()},
+	{[]string{`
+// typed constant converted to string - should NOT flag
+package main
+
+import (
+	"database/sql"
+)
+
+type tableName string
+
+const usersTable tableName = "users"
+
+func main() {
+	db, err := sql.Open("sqlite3", ":memory:")
+	if err != nil {
+		panic(err)
+	}
+	rows, err := db.Query("SELECT * FROM " + string(usersTable) + " WHERE id = 1")
+	if err != nil {
+		panic(err)
+	}
+	defer rows.Close()
+}
+`}, 0, gosec.NewConfig()},
+	{[]string{`
+// typed variable converted to string - should flag
+package main
+
+import (
+	"database/sql"
+	"os"
+)
+
+type tableName string
+
+func main() {
+	db, err := sql.Open("sqlite3", ":memory:")
+	if err != nil {
+		panic(err)
+	}
+	table := tableName(os.Args[1])
+	rows, err := db.Query("SELECT * FROM " + string(table) + " WHERE id = 1")
+	if err != nil {
+		panic(err)
+	}
+	defer rows.Close()
+}
+`}, 1, gosec.NewConfig()},
 }

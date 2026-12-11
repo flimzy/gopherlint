@@ -14,9 +14,16 @@ new features, no linter additions or removals, no config-breaking changes.
 **What doesn't change:** The linter set, configuration format, behavior, and CLI interface remain
 frozen for the life of a major version.
 
+**No new findings:** A release does not report findings that the previous release did not, so
+upgrading never breaks a clean build. Fixes that only remove findings (false positives, panics)
+are welcome. The one exception is security: a fix that makes a security linter report real
+vulnerabilities it previously missed may be taken even if it adds findings, and is called out in the
+changelog.
+
 ## Based on
 
-`golangci-lint` v2.13.1
+`golangci-lint` v2.13.1, plus bug fixes backported from later releases up to v2.16.0
+(see [CHANGELOG.md](CHANGELOG.md) for each one).
 
 ## Versioning
 
@@ -78,9 +85,10 @@ not be supported. Use the install script or build from source instead.
 ## Usage
 
 `gopherlint` is a drop-in replacement for `golangci-lint`. It accepts the same flags and the same
-configuration format. The only difference is the binary name. Refer to the
-[`golangci-lint` documentation](https://golangci-lint.run/docs/) — it applies directly to
-`gopherlint` (based on v2.13.1).
+configuration format, and the binary name differs. Refer to the
+[`golangci-lint` documentation](https://golangci-lint.run/docs/) — it applies to
+`gopherlint` (based on v2.13.1). Backported security fixes can report issues that upstream
+`golangci-lint` v2.13.1 does not; see [CHANGELOG.md](CHANGELOG.md).
 
 ```sh
 # Same config, same flags — just a different binary name

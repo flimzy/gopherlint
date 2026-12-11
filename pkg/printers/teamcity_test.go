@@ -67,6 +67,17 @@ func TestTeamCity_Print(t *testing.T) {
 				Column:   11,
 			},
 		},
+		{
+			FromLinter: "linter-e",
+			Severity:   "WARNING",
+			Text:       "warning issue [foo]",
+			Pos: token.Position{
+				Filename: "path/to/file[e].go",
+				Offset:   2,
+				Line:     10,
+				Column:   4,
+			},
+		},
 	}
 
 	buf := new(bytes.Buffer)
@@ -86,6 +97,8 @@ func TestTeamCity_Print(t *testing.T) {
 ##teamcity[inspection typeId='linter-c' message='without severity' file='path/to/filec.go' line='300' SEVERITY='ERROR']
 ##teamcity[inspectionType id='linter-d' name='linter-d' description='linter-d' category='Golangci-lint reports']
 ##teamcity[inspection typeId='linter-d' message='unknown severity' file='path/to/filed.go' line='300' SEVERITY='ERROR']
+##teamcity[inspectionType id='linter-e' name='linter-e' description='linter-e' category='Golangci-lint reports']
+##teamcity[inspection typeId='linter-e' message='warning issue |[foo|]' file='path/to/file|[e|].go' line='10' SEVERITY='WARNING']
 `
 
 	assert.Equal(t, expected, buf.String())
@@ -93,38 +106,107 @@ func TestTeamCity_Print(t *testing.T) {
 
 func TestTeamCity_cutVal(t *testing.T) {
 	tests := []struct {
+		desc     string
 		input    string
 		max      int
+		length   int
 		expected string
 	}{
 		{
+			desc:     "zero as max",
 			input:    "golangci-lint",
 			max:      0,
+			length:   0,
 			expected: "",
 		},
 		{
+			desc:     "simple cut",
 			input:    "golangci-lint",
 			max:      8,
+			length:   8,
 			expected: "golangci",
 		},
 		{
+			desc:     "exact length",
 			input:    "golangci-lint",
 			max:      13,
+			length:   13,
 			expected: "golangci-lint",
 		},
 		{
+			desc:     "cut on escaped character",
+			input:    "golangci-lint|n",
+			max:      14,
+			length:   13,
+			expected: "golangci-lint",
+		},
+		{
+			desc:     "cut on escaped pipe",
+			input:    "golangci-lint||",
+			max:      14,
+			length:   13,
+			expected: "golangci-lint",
+		},
+		{
+			desc:     "cut on escaped character with multiple escaped sequences with double pipes",
+			input:    "golangci||lint|n",
+			max:      14,
+			length:   14,
+			expected: "golangci||lint",
+		},
+		{
+			desc:     "cut on escaped character with multiple escaped sequences",
+			input:    "golangci|nlint|n",
+			max:      14,
+			length:   14,
+			expected: "golangci|nlint",
+		},
+		{
+			desc:     "cut on escaped character with multiple escaped sequences with only double pipes",
+			input:    "golangci||lint||",
+			max:      14,
+			length:   14,
+			expected: "golangci||lint",
+		},
+		{
+			desc:     "only pipes",
+			input:    "||",
+			max:      1,
+			length:   0,
+			expected: "",
+		},
+		{
+			desc:     "only escaped characters",
+			input:    "|||n",
+			max:      2,
+			length:   2,
+			expected: "||",
+		},
+		{
+			desc:     "max greater than length",
 			input:    "golangci-lint",
 			max:      15,
+			length:   13,
 			expected: "golangci-lint",
 		},
 		{
+			desc:     "cut on Unicode characters",
 			input:    "こんにちは",
 			max:      3,
+			length:   3,
 			expected: "こんに",
 		},
 	}
 
-	for _, tc := range tests {
-		require.Equal(t, tc.expected, cutVal(tc.input, tc.max))
+	for _, test := range tests {
+		t.Run(test.desc, func(t *testing.T) {
+			t.Parallel()
+
+			val := cutVal(test.input, test.max)
+
+			assert.Lenf(t, []rune(val), test.length, "value: %s", val)
+
+			require.Equal(t, test.expected, val)
+		})
 	}
 }
