@@ -1,10 +1,6 @@
 # Changelog
 
-## v1.27.3 (unreleased)
-
-### Bug Fixes
-
-- **version**: `gopherlint --version` now reports `gopherlint` instead of `golangci-lint`.
+## v1.27.4 (2026-12-11)
 
 ### Bug Fixes (backported)
 
@@ -34,6 +30,12 @@
   - G403: constant RSA key sizes, such as named constants and `1<<10`, are checked ([securego/gosec#1751](https://github.com/securego/gosec/pull/1751)).
   - G407: a zeroed, partly filled or overwritten buffer passed to `AEAD.Seal` is no longer treated as already filled by `Seal` itself ([securego/gosec#1762](https://github.com/securego/gosec/pull/1762)).
   - G407: an array IV or nonce, such as `var iv [16]byte`, is checked like one from `make([]byte, 16)` ([securego/gosec#1763](https://github.com/securego/gosec/pull/1763)).
+
+## v1.27.3 (2026-11-17)
+
+### Bug Fixes
+
+- **version**: `gopherlint --version` now reports `gopherlint` instead of `golangci-lint`.
 
 ## v1.27.2 (2026-10-23)
 
