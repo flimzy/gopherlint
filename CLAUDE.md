@@ -36,8 +36,8 @@ Bugfix-only fork of golangci-lint (see README.md). No new features, linters, or 
 
 # Releasing
 
-- Add a CHANGELOG.md section (`## v1.27.N (date)`, "Bug Fixes (backported)", linking the upstream PR). Unreleased work goes under `(unreleased)`.
-- Pushing a CHANGELOG.md change to `main` runs `auto-tag.yml`, which tags the first `## v...` heading.
+- Add a CHANGELOG.md section (`## v1.27.N (date)`, "Bug Fixes (backported)", linking the upstream PR).
+- Pushing a CHANGELOG.md change to `main` runs `auto-tag.yml`, which tags the first `## v...` heading, whatever follows it (even `(unreleased)`). Merging a changelog edit under an already-tagged version releases nothing, so start a new `## v1.27.N` heading for each release and check `git tag` first.
 - Note in the changelog when a change invalidates existing caches (see v1.27.1).
 
 # Commands
