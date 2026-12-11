@@ -265,7 +265,24 @@ untar() {
   case "${tarball}" in
     *.tar.gz | *.tgz) tar --no-same-owner -xzf "${tarball}" ;;
     *.tar) tar --no-same-owner -xf "${tarball}" ;;
-    *.zip) unzip "${tarball}" ;;
+    *.zip)
+      # Git Bash on some Windows hosts has no unzip, e.g. the GitHub-hosted
+      # windows-2025-vs2026 image 20261207.335.1
+      # (https://github.com/actions/runner-images/issues/15504).
+      # Try each extractor in turn, moving on if one is missing or fails.
+      if is_command unzip; then
+        unzip "${tarball}"
+      else
+        { is_command 7z && 7z x -y "${tarball}"; } ||
+          { is_command bsdtar && bsdtar -xf "${tarball}"; } ||
+          { [ -x /c/Windows/System32/tar.exe ] && /c/Windows/System32/tar.exe -xf "${tarball}"; } ||
+          { is_command powershell && powershell -NoProfile -NonInteractive -Command "Add-Type -AssemblyName System.IO.Compression.FileSystem; [IO.Compression.ZipFile]::ExtractToDirectory((Resolve-Path '${tarball}').Path, (Get-Location).Path)"; } ||
+          {
+            log_err "untar cannot extract ${tarball}: install unzip"
+            return 1
+          }
+      fi
+      ;;
     *)
       log_err "untar unknown archive format for ${tarball}"
       return 1
